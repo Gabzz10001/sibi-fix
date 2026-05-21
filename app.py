@@ -7,6 +7,7 @@ import numpy as np
 import joblib
 import requests
 import time
+import os
 
 from collections import deque, Counter
 
@@ -16,7 +17,7 @@ app = Flask(__name__)
 socketio = SocketIO(
     app,
     cors_allowed_origins="*",
-    async_mode="threading"
+    async_mode="eventlet"
 )
 
 # ================= MODEL =================
@@ -246,9 +247,7 @@ def generate_frames():
 
                     last_pred = ""
 
-        # =====================================================
-        # OTOMATIS MASUK KE TEXT SAAT TANGAN HILANG
-        # =====================================================
+        # ================= AUTO TEXT =================
         else:
 
             if current_word != "":
@@ -266,7 +265,6 @@ def generate_frames():
 
             last_btn_time = time.time()
 
-            # HAPUS
             if btn == "hapus":
 
                 if len(current_word) > 0:
@@ -325,13 +323,15 @@ def video():
 # ================= RUN =================
 if __name__ == "__main__":
 
+    PORT = int(os.environ.get("PORT", 5000))
+
     socketio.run(
 
         app,
 
         host="0.0.0.0",
 
-        port=5000,
+        port=PORT,
 
-        debug=True
+        debug=False
     )
